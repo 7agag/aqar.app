@@ -21,6 +21,7 @@ class ChatDetailsPage extends StatefulWidget {
   final String? threadId;
   final String? partnerId;
   final int? propertyId;
+  final String? propertyOwnerId;
   final String? propertyName;
   final double? propertyPrice;
   final bool isSaleProperty;
@@ -32,6 +33,7 @@ class ChatDetailsPage extends StatefulWidget {
     this.threadId,
     this.partnerId,
     this.propertyId,
+    this.propertyOwnerId,
     this.propertyName,
     this.propertyPrice,
     this.isSaleProperty = false,
@@ -51,9 +53,17 @@ class _ChatDetailsPageState extends State<ChatDetailsPage> {
   String? _currentUserId;
   String? _chatId;
   StreamSubscription<Map<String, dynamic>>? _socketSub;
-  bool _isOwner = false;
   final Set<String> _acceptedAgreements = {};
   final Set<String> _declinedAgreements = {};
+
+  bool get _isOwner =>
+      _currentUserId != null &&
+      widget.propertyOwnerId != null &&
+      _currentUserId == widget.propertyOwnerId;
+
+  void _onFocusChanged() {
+    if (_focusNode.hasFocus) _scrollToTop();
+  }
 
   @override
   void initState() {
@@ -61,15 +71,12 @@ class _ChatDetailsPageState extends State<ChatDetailsPage> {
     _messageController = TextEditingController();
     _focusNode = FocusNode();
     _scrollController = ScrollController();
-    _focusNode.addListener(() {
-      if (_focusNode.hasFocus) _scrollToTop();
-    });
+    _focusNode.addListener(_onFocusChanged);
 
     final authState = context.read<AuthBloc>().state;
     if (authState is AuthProfileLoaded) {
       _currentUserId = authState.user.id;
     }
-    _isOwner = _currentUserId == widget.partnerId;
     _agreementPriceController = TextEditingController(
       text: widget.propertyPrice?.formatWithCommas() ?? '',
     );
@@ -178,10 +185,12 @@ class _ChatDetailsPageState extends State<ChatDetailsPage> {
   void _sendMessage(String text) {
     if (text.isEmpty) return;
 
-    if (widget.threadId != null || (widget.partnerId != null && widget.propertyId != null)) {
+    final partnerId = widget.partnerId;
+    final propertyId = widget.propertyId;
+    if (partnerId != null && propertyId != null) {
       context.read<ChatBloc>().add(SendMessageRequested(
-        receiverId: widget.partnerId!,
-        propertyId: widget.propertyId!,
+        receiverId: partnerId,
+        propertyId: propertyId,
         content: text,
       ));
     }
@@ -208,7 +217,7 @@ class _ChatDetailsPageState extends State<ChatDetailsPage> {
     _messageController.dispose();
     _agreementPriceController.dispose();
     _agreementTermsController.dispose();
-    _focusNode.removeListener(() {});
+    _focusNode.removeListener(_onFocusChanged);
     _focusNode.dispose();
     _scrollController.dispose();
     super.dispose();

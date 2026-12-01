@@ -24,6 +24,7 @@ class WalletBloc extends Bloc<WalletEvent, WalletState> {
   }) : super(WalletInitial()) {
 
     on<GetWalletDataRequested>((event, emit) async {
+      final current = state;
       emit(WalletLoading());
       final results = await Future.wait([
         getBalance(NoParams()),
@@ -35,10 +36,16 @@ class WalletBloc extends Bloc<WalletEvent, WalletState> {
           results[1] as Either<Failure, List<TransactionEntity>>;
 
       balanceResult.fold(
-        (failure) => emit(WalletError(failure.message)),
+        (failure) {
+          emit(WalletError(failure.message));
+          if (current is WalletLoaded) emit(current);
+        },
         (balance) {
           txResult.fold(
-            (failure) => emit(WalletError(failure.message)),
+            (failure) {
+              emit(WalletError(failure.message));
+              if (current is WalletLoaded) emit(current);
+            },
             (transactions) =>
                 emit(WalletLoaded(balance: balance, transactions: transactions)),
           );
@@ -56,7 +63,12 @@ class WalletBloc extends Bloc<WalletEvent, WalletState> {
         receiverData: event.receiverData,
       ));
       result.fold(
-        (failure) => emit(WalletError(failure.message)),
+        (failure) {
+          emit(WalletError(failure.message));
+          if (current is WalletLoaded) {
+            emit(current);
+          }
+        },
         (_) {
           add(const GetWalletDataRequested());
         },

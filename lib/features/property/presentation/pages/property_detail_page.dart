@@ -109,7 +109,9 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> {
   void didUpdateWidget(covariant PropertyDetailPage oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.propertyId != widget.propertyId) {
-      _pageController.jumpToPage(0);
+      if (_pageController.hasClients) {
+        _pageController.jumpToPage(0);
+      }
       setState(() {
         _isLoading = true;
         _property = null;
@@ -330,7 +332,7 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> {
     if (_isOwner) {
       setState(() => _context = PropertyContext.owner);
       _leaseBloc.add(const GetOwnerLeasesRequested());
-    } else {
+    } else if (context.read<AuthBloc>().state is AuthProfileLoaded) {
       _leaseBloc.add(const GetRenterLeasesRequested());
     }
   }
@@ -371,13 +373,25 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> {
               _determineContext();
             }
             if (state is PropertyError) setState(() => _isLoading = false);
+            if (state is PropertyOperationSuccess) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                    content: Text(state.message),
+                    backgroundColor: AppColors.success),
+              );
+              context
+                  .read<PropertyBloc>()
+                  .add(GetPropertyByIdRequested(id: widget.propertyId));
+            }
             if (state is PropertyDeleted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                     content: Text(state.message),
                     backgroundColor: AppColors.success),
               );
-              Navigator.pop(context);
+              widget.onBack != null
+                  ? widget.onBack!()
+                  : Navigator.pop(context);
             }
           },
         ),
@@ -599,8 +613,9 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> {
                   shape: BoxShape.circle),
               child: IconButton(
                 onPressed: () {
-                  widget.onBack?.call();
-                  if (widget.onBack == null) Navigator.pop(context);
+                  widget.onBack != null
+                      ? widget.onBack!()
+                      : Navigator.pop(context);
                 },
                 icon: const Icon(Icons.arrow_back_rounded),
                 color: AppColors.textPrimary,

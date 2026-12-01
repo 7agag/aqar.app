@@ -12,4 +12,5 @@ abstract class ChatRepository {
     required String content,
   });
   Future<Either<Failure, void>> markAsRead(String chatId);
+  Future<Either<Failure, void>> deleteThread(String chatId);
 }

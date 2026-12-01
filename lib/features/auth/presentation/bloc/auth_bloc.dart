@@ -3,6 +3,7 @@ import 'package:aqar/features/auth/presentation/bloc/auth_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import '../../../../core/error/failures.dart';
 import '../../../../core/usecases/usecase.dart';
 import '../../domain/usecases/login_usecase.dart';
 import '../../domain/usecases/register_usecase.dart';
@@ -143,12 +144,19 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       return emit(AuthUnauthenticated());
     }
     final result = await getProfileUseCase(NoParams());
-    result.fold(
-      (_) {
-        secureStorage.delete(key: 'access_token');
-        emit(AuthUnauthenticated());
+    await result.fold(
+      (failure) async {
+        final isExplicitAuthFailure = failure is UnauthorizedFailure ||
+            failure.message.contains('401') ||
+            failure.message.contains('403');
+        if (isExplicitAuthFailure) {
+          await secureStorage.delete(key: 'access_token');
+          emit(AuthUnauthenticated());
+        } else {
+          emit(AuthError(failure.message));
+        }
       },
-      (user) => emit(AuthProfileLoaded(user)),
+      (user) async => emit(AuthProfileLoaded(user)),
     );
   }
 

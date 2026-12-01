@@ -113,11 +113,15 @@ class _ChatListPageState extends State<ChatListPage>
   }
 
   String _getInitials(String name) {
-    final parts = name.trim().split(' ');
+    final parts = name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((p) => p.isNotEmpty)
+        .toList();
     if (parts.length >= 2) {
       return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
     }
-    return name.isNotEmpty ? name[0].toUpperCase() : '?';
+    return parts.isNotEmpty ? parts[0][0].toUpperCase() : '?';
   }
 
   String _formatTime(DateTime? time) {
@@ -135,20 +139,32 @@ class _ChatListPageState extends State<ChatListPage>
   void _deleteThread(ChatThreadEntity thread) {
     final index = _inbox.indexWhere((t) => t.id == thread.id);
     if (index == -1) return;
+    final chatBloc = context.read<ChatBloc>();
     final removed = _inbox.removeAt(index);
-    ScaffoldMessenger.of(context).showSnackBar(
+    setState(() {});
+
+    final controller = ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         duration: const Duration(seconds: 5),
         content: Text('${removed.partnerName} deleted'),
         action: SnackBarAction(
           label: 'Undo',
           onPressed: () {
-            setState(() => _inbox.insert(index, removed));
+            if (!mounted) return;
+            setState(() {
+              final insertIndex = index.clamp(0, _inbox.length);
+              _inbox.insert(insertIndex, removed);
+            });
           },
         ),
       ),
     );
-    setState(() {});
+
+    controller.closed.then((reason) {
+      if (reason != SnackBarClosedReason.action) {
+        chatBloc.add(DeleteThreadRequested(chatId: removed.id));
+      }
+    });
   }
 
   void _showPinSheet(ChatThreadEntity thread) {

@@ -5,16 +5,14 @@ import 'package:aqar/features/property/presentation/bloc/property_bloc.dart';
 import 'package:aqar/features/property/presentation/bloc/property_event.dart';
 import 'package:aqar/features/sponsor/presentation/pages/sponsorship_page.dart';
 import 'package:aqar/core/localization/app_strings.dart';
-import 'package:aqar/core/network/api_client.dart';
 import 'package:aqar/core/theme/app_colors.dart';
-import 'package:aqar/injection_container.dart' as di;
 
 void showPropertyActionSheet(BuildContext context, PropertyEntity property) {
   showModalBottomSheet(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    builder: (_) => Container(
+    builder: (sheetCtx) => Container(
       padding: EdgeInsets.fromLTRB(24, 24, 24, 32),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -81,33 +79,14 @@ void showPropertyActionSheet(BuildContext context, PropertyEntity property) {
                     ],
                   ),
                 );
-                if (confirm == true) {
-                  try {
-                    await di.sl<ApiClient>().dio.put(
-                      '/property/${property.propertyId}',
-                      data: {'listing_status': 'inactive'},
-                    );
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text('${AppStrings.success}!'),
-                          backgroundColor: AppColors.success,
+                if (confirm == true && context.mounted) {
+                  Navigator.pop(sheetCtx);
+                  context.read<PropertyBloc>().add(
+                        EditPropertyRequested(
+                          id: property.propertyId,
+                          data: const {'listing_status': 'inactive'},
                         ),
                       );
-                      context
-                          .read<PropertyBloc>()
-                          .add(GetPropertyByIdRequested(id: property.propertyId));
-                    }
-                  } catch (e) {
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(AppStrings.somethingWentWrong),
-                          backgroundColor: AppColors.error,
-                        ),
-                      );
-                    }
-                  }
                 }
               },
             ),
@@ -137,25 +116,11 @@ void showPropertyActionSheet(BuildContext context, PropertyEntity property) {
                     ],
                   ),
                 );
-                if (confirm == true) {
-                  try {
-                    await di.sl<ApiClient>().dio.delete(
-                      '/property/${property.propertyId}',
-                    );
-                    if (context.mounted) {
-                      Navigator.pop(context);
-                      Navigator.pop(context);
-                    }
-                  } catch (e) {
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(AppStrings.somethingWentWrong),
-                          backgroundColor: AppColors.error,
-                        ),
+                if (confirm == true && context.mounted) {
+                  Navigator.pop(sheetCtx);
+                  context.read<PropertyBloc>().add(
+                        DeletePropertyRequested(id: property.propertyId),
                       );
-                    }
-                  }
                 }
               },
             ),

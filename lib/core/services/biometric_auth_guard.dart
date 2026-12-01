@@ -195,10 +195,10 @@ class _BiometricSheetState extends State<_BiometricSheet> {
               ),
               const SizedBox(height: 12),
               TextButton(
-                onPressed: () => Navigator.pop(context, true),
-                child: Text(
-                  'Continue without ${BiometricAuthService.getBiometricLabel(_bioType)}',
-                  style: const TextStyle(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text(
+                  'Cancel',
+                  style: TextStyle(
                     fontSize: 14,
                     color: AppColors.textSecondary,
                     fontWeight: FontWeight.w500,
@@ -261,7 +261,7 @@ class _FallbackSheet extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           const Text(
-            'Confirm Your Identity',
+            'Verification Required',
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w700,
@@ -270,7 +270,7 @@ class _FallbackSheet extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            reason,
+            '$reason\nBiometric or device authentication is unavailable on this device.',
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontSize: 14,
@@ -283,7 +283,7 @@ class _FallbackSheet extends StatelessWidget {
             width: double.infinity,
             height: 48,
             child: ElevatedButton(
-              onPressed: () => Navigator.pop(context, true),
+              onPressed: () => Navigator.pop(context, false),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.navyBlue,
                 foregroundColor: Colors.white,
@@ -293,23 +293,11 @@ class _FallbackSheet extends StatelessWidget {
                 elevation: 0,
               ),
               child: const Text(
-                'Continue',
+                'Cancel',
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,
                 ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text(
-              'Cancel',
-              style: TextStyle(
-                fontSize: 14,
-                color: AppColors.textSecondary,
-                fontWeight: FontWeight.w500,
               ),
             ),
           ),

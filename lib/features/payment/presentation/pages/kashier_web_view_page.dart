@@ -54,7 +54,7 @@ class KashierWebViewPage extends StatefulWidget {
       paymentType: paymentType ?? VerificationType.subscription,
     );
     return confirmed
-        ? {'status': 'success', 'propertyId': '$propertyId', 'type': paymentType == VerificationType.sponsorship ? 'sponsor' : 'subscription'}
+        ? {'status': 'success', 'propertyId': '${propertyId ?? 0}', 'type': paymentType == VerificationType.sponsorship ? 'sponsor' : 'subscription'}
         : {'status': 'cancelled'};
   }
 

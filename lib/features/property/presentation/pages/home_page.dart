@@ -166,7 +166,7 @@ class _HomePageState extends State<HomePage>
   List<PropertyEntity> get _sponsoredProperties => _allProperties
       .where((p) =>
           p.isSponsored &&
-          p.listingType ==
+          _listingTypeOf(p) ==
               (_isBuy ? ListingType.forSale : ListingType.forRent) &&
           _matchesActiveFilters(p))
       .toList();
@@ -178,7 +178,7 @@ class _HomePageState extends State<HomePage>
     final nonSponsored = _allProperties
         .where((p) =>
             !p.isSponsored &&
-            p.listingType ==
+            _listingTypeOf(p) ==
                 (_isBuy ? ListingType.forSale : ListingType.forRent) &&
             _matchesActiveFilters(p))
         .toList();
@@ -488,7 +488,7 @@ class _HomePageState extends State<HomePage>
               });
             }
             if (state is PropertyError) {
-              _isLoading = false;
+              setState(() => _isLoading = false);
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(content: Text(state.message)),
               );
@@ -520,15 +520,26 @@ class _HomePageState extends State<HomePage>
                     )
                   : _isAiSearch
                       ? _buildAiSearchResults()
-                      : CustomScrollView(
-                          slivers: [
-                            SliverToBoxAdapter(child: _buildFilters()),
-                            SliverToBoxAdapter(child: _buildBuyRentToggle()),
-                            SliverToBoxAdapter(child: _buildSponsoredSection()),
-                            SliverToBoxAdapter(child: _buildNearbySection()),
-                            const SliverToBoxAdapter(
-                                child: SizedBox(height: 100)),
-                          ],
+                      : RefreshIndicator(
+                          color: AppColors.primary,
+                          onRefresh: () async {
+                            final bloc = context.read<PropertyBloc>();
+                            await _loadProperties();
+                            await bloc.stream.firstWhere(
+                              (s) => s is PropertiesLoaded || s is PropertyError,
+                            );
+                          },
+                          child: CustomScrollView(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            slivers: [
+                              SliverToBoxAdapter(child: _buildFilters()),
+                              SliverToBoxAdapter(child: _buildBuyRentToggle()),
+                              SliverToBoxAdapter(child: _buildSponsoredSection()),
+                              SliverToBoxAdapter(child: _buildNearbySection()),
+                              const SliverToBoxAdapter(
+                                  child: SizedBox(height: 100)),
+                            ],
+                          ),
                         ),
             ),
           ],
@@ -1108,7 +1119,9 @@ class _HomePageState extends State<HomePage>
                 _buildHomeContent(),
                 const SearchPage(),
                 const MapPage(),
-                const FavoritesPage(),
+                FavoritesPage(
+                  onBrowseProperties: () => setState(() => _currentIndex = 0),
+                ),
                 const ProfilePage(),
               ],
             ),

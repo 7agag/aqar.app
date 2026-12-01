@@ -22,7 +22,6 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
   bool _obscureCurrent = true;
   bool _obscureNew = true;
   bool _obscureConfirm = true;
-  bool _isSaving = false;
 
   @override
   void dispose() {
@@ -77,7 +76,6 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
           Navigator.pop(context);
         }
         if (state is AuthError) {
-          setState(() => _isSaving = false);
           final msg = state.message == 'Invalid email or password'
               ? 'Current password is incorrect'
               : state.message;
@@ -90,9 +88,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
         }
       },
       builder: (context, state) {
-        if (state is AuthLoading && !_isSaving) {
-          _isSaving = true;
-        }
+        final isSaving = state is AuthLoading;
 
         return Scaffold(
           backgroundColor: AppColors.background,
@@ -173,7 +169,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                     width: double.infinity,
                     height: 52,
                     child: ElevatedButton(
-                      onPressed: _isSaving ? null : _onSave,
+                      onPressed: isSaving ? null : _onSave,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
                         foregroundColor: Colors.white,
@@ -181,7 +177,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      child: _isSaving
+                      child: isSaving
                           ? const SizedBox(
                               width: 22,
                               height: 22,

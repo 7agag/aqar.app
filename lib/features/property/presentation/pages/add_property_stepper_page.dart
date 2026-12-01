@@ -113,6 +113,7 @@ class _AddPropertyStepperPageState extends State<AddPropertyStepperPage>
     _pulseCtrl.dispose();
     _geocodeDebounce?.cancel();
     _searchDebounce?.cancel();
+    _nomDio.close();
     _searchCtl.dispose();
     _streetCtl.dispose();
     _districtCtl.dispose();
@@ -336,6 +337,10 @@ class _AddPropertyStepperPageState extends State<AddPropertyStepperPage>
           _buildTextField(_sizeCtl, 'e.g. 150',
               keyboardType: TextInputType.number, validator: (v) {
             if (v == null || v.trim().isEmpty) return 'Size is required';
+            final size = double.tryParse(v.trim());
+            if (size == null || size <= 0) {
+              return 'Enter a valid size greater than 0';
+            }
             return null;
           }),
           const SizedBox(height: AppSpacing.md),
@@ -632,6 +637,7 @@ class _AddPropertyStepperPageState extends State<AddPropertyStepperPage>
           _nonNull(addr['state']),
           _nonNull(addr['country']),
         ];
+        if (!mounted) return;
         setState(() {
           _resolvedAddress = parts.where((e) => e.isNotEmpty).join(', ');
         });
@@ -639,7 +645,7 @@ class _AddPropertyStepperPageState extends State<AddPropertyStepperPage>
     } catch (_) {
       // silent — fallback on manual confirm
     } finally {
-      setState(() => _isGeocoding = false);
+      if (mounted) setState(() => _isGeocoding = false);
     }
   }
 
@@ -650,6 +656,7 @@ class _AddPropertyStepperPageState extends State<AddPropertyStepperPage>
     if (_resolvedAddress.isEmpty) {
       await _autoGeocode();
     }
+    if (!mounted) return;
     if (_resolvedAddress.isEmpty && !_showManualFallback) {
       setState(() => _showManualFallback = true);
       return;
@@ -770,6 +777,10 @@ class _AddPropertyStepperPageState extends State<AddPropertyStepperPage>
     const steps = 20;
     var step = 0;
     Timer.periodic(const Duration(milliseconds: 30), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
       step++;
       final t = step / steps;
       final lat = start.latitude + (target.latitude - start.latitude) * t;
@@ -837,6 +848,7 @@ class _AddPropertyStepperPageState extends State<AddPropertyStepperPage>
         },
       );
       if (response.statusCode == 200 && response.data is List) {
+        if (!mounted) return;
         setState(() {
           _searchResults = (response.data as List)
               .map((e) => _SearchResult(
@@ -1541,6 +1553,7 @@ class _AddPropertyStepperPageState extends State<AddPropertyStepperPage>
 
   Future<void> _pickFromCamera() async {
     final file = await ImagePicker().pickImage(source: ImageSource.camera);
+    if (!mounted) return;
     if (file != null) {
       setState(() {
         if (_propertyImages.length < 10) _propertyImages.add(file);
@@ -1550,6 +1563,7 @@ class _AddPropertyStepperPageState extends State<AddPropertyStepperPage>
 
   Future<void> _pickFromGallery() async {
     final files = await ImagePicker().pickMultiImage();
+    if (!mounted) return;
     if (files.isNotEmpty) {
       setState(() {
         for (final f in files) {
@@ -1929,6 +1943,7 @@ class _AddPropertyStepperPageState extends State<AddPropertyStepperPage>
 
   Future<void> _pickSingleDoc(void Function(XFile) onPicked) async {
     final files = await ImagePicker().pickMultiImage();
+    if (!mounted) return;
     if (files.isNotEmpty) {
       setState(() => onPicked(files.first));
     }
@@ -2007,6 +2022,7 @@ class _AddPropertyStepperPageState extends State<AddPropertyStepperPage>
 
   Future<void> _pickSupportingDocs() async {
     final files = await ImagePicker().pickMultiImage();
+    if (!mounted) return;
     if (files.isNotEmpty) {
       setState(() {
         for (final f in files) {
@@ -2077,7 +2093,7 @@ class _AddPropertyStepperPageState extends State<AddPropertyStepperPage>
         'location': _resolvedAddress,
         'latitude': _lat!.toStringAsFixed(6),
         'longitude': _lng!.toStringAsFixed(6),
-        'pricingUnit': _rentPeriod.value,
+        if (_isForRent) 'pricingUnit': _rentPeriod.value,
         'priceValue': _priceCtl.text.trim(),
         'size': _sizeCtl.text.trim(),
         'bedroomsNumber':

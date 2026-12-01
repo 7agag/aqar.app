@@ -8,7 +8,9 @@ import 'package:aqar/features/sponsor/presentation/widgets/sponsored_property_ca
 import '../bloc/favorite_bloc.dart';
 
 class FavoritesPage extends StatefulWidget {
-  const FavoritesPage({super.key});
+  final VoidCallback? onBrowseProperties;
+
+  const FavoritesPage({super.key, this.onBrowseProperties});
 
   @override
   State<FavoritesPage> createState() => _FavoritesPageState();
@@ -40,14 +42,21 @@ class _FavoritesPageState extends State<FavoritesPage> {
         foregroundColor: AppColors.textPrimary,
         elevation: 0,
       ),
-      body: BlocListener<AuthBloc, AuthState>(
+      body: BlocConsumer<AuthBloc, AuthState>(
         listener: (context, state) {
           if (state is AuthUnauthenticated || state is AuthInitial) {
             _hasDispatched = false;
+          } else if (state is AuthProfileLoaded && !_hasDispatched) {
+            context.read<FavoriteBloc>().add(GetFavoritesEvent());
+            _hasDispatched = true;
           }
         },
-        child: BlocBuilder<FavoriteBloc, FavoriteState>(
-          builder: (context, state) {
+        builder: (context, authState) {
+          if (authState is! AuthProfileLoaded) {
+            return _buildGuestPrompt();
+          }
+          return BlocBuilder<FavoriteBloc, FavoriteState>(
+            builder: (context, state) {
             if (state is FavoriteLoading) {
               return const Center(child: CircularProgressIndicator(color: AppColors.primary));
             }
@@ -131,6 +140,60 @@ class _FavoritesPageState extends State<FavoritesPage> {
             }
             return const Center(child: CircularProgressIndicator(color: AppColors.primary));
           },
+        );
+        },
+      ),
+    );
+  }
+
+  Widget _buildGuestPrompt() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 40),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 88,
+              height: 88,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+                border: Border.all(color: AppColors.borderLight),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.04),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: const Icon(Icons.favorite_border_rounded, size: 42, color: AppColors.textHint),
+            ),
+            const SizedBox(height: 24),
+            const Text(
+              'Sign in to view favorites',
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Save properties you love and access them anytime.',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 14, color: AppColors.textSecondary.withValues(alpha: 0.8), height: 1.5),
+            ),
+            const SizedBox(height: 32),
+            ElevatedButton.icon(
+              onPressed: () => Navigator.pushNamed(context, '/auth'),
+              icon: const Icon(Icons.login_rounded, size: 18),
+              label: const Text('Sign In'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -173,7 +236,13 @@ class _FavoritesPageState extends State<FavoritesPage> {
             ),
             const SizedBox(height: 32),
             ElevatedButton.icon(
-              onPressed: () => Navigator.pushReplacementNamed(context, '/home'),
+              onPressed: () {
+                if (widget.onBrowseProperties != null) {
+                  widget.onBrowseProperties!();
+                } else {
+                  Navigator.pushReplacementNamed(context, '/home');
+                }
+              },
               icon: const Icon(Icons.explore_outlined, size: 18),
               label: const Text('Browse Properties'),
               style: ElevatedButton.styleFrom(

@@ -67,4 +67,16 @@ class ChatRepositoryImpl implements ChatRepository {
       return Left(ServerFailure(e.message));
     }
   }
+
+  @override
+  Future<Either<Failure, void>> deleteThread(String chatId) async {
+    try {
+      await remoteDataSource.deleteThread(chatId);
+      return const Right(null);
+    } on UnauthorizedException {
+      return const Left(UnauthorizedFailure());
+    } on ServerException catch (e) {
+      return Left(ServerFailure(e.message));
+    }
+  }
 }

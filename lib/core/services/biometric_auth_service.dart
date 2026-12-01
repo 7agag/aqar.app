@@ -58,7 +58,7 @@ class BiometricAuthService {
   static Future<bool> authenticate({
     String reason = 'Please authenticate to confirm this action',
   }) async {
-    if (kIsWeb) return true;
+    if (kIsWeb) return false;
     final auth = LocalAuthentication();
     try {
       final canCheck = await auth.canCheckBiometrics;

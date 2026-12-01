@@ -33,7 +33,13 @@ class _SponsorshipPageState extends State<SponsorshipPage>
     _sponsorBloc = di.sl<SponsorBloc>();
   }
 
-  static final _plans = [
+  @override
+  void dispose() {
+    _sponsorBloc.close();
+    super.dispose();
+  }
+
+  List<_PlanData> get _plans => [
     _PlanData(
       name: AppStrings.oneMonth,
       price: '250',

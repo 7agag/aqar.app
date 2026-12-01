@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:aqar/core/extensions/num_formatting.dart';
 import 'package:aqar/core/theme/app_colors.dart';
+import 'package:aqar/features/payment/presentation/mixins/payment_verification_mixin.dart';
 import 'package:aqar/features/payment/presentation/pages/kashier_web_view_page.dart';
 import 'package:aqar/features/payment/presentation/widgets/payment_verification_overlay.dart';
 
 class PaymentGatewayPage extends StatefulWidget {
   final String itemName;
   final double amount;
+  final int? propertyId;
+  final VerificationType? paymentType;
   final Future<String> Function() generatePaymentUrl;
   final bool Function(Map<String, dynamic> data)? isVerified;
   final Future<void> Function(int propertyId)? onPaymentSuccess;
@@ -15,6 +18,8 @@ class PaymentGatewayPage extends StatefulWidget {
     super.key,
     required this.itemName,
     required this.amount,
+    this.propertyId,
+    this.paymentType,
     required this.generatePaymentUrl,
     this.isVerified,
     this.onPaymentSuccess,
@@ -24,6 +29,8 @@ class PaymentGatewayPage extends StatefulWidget {
     BuildContext context, {
     required String itemName,
     required double amount,
+    int? propertyId,
+    VerificationType? paymentType,
     required Future<String> Function() generatePaymentUrl,
     bool Function(Map<String, dynamic> data)? isVerified,
     Future<void> Function(int propertyId)? onPaymentSuccess,
@@ -34,6 +41,8 @@ class PaymentGatewayPage extends StatefulWidget {
         builder: (_) => PaymentGatewayPage(
           itemName: itemName,
           amount: amount,
+          propertyId: propertyId,
+          paymentType: paymentType,
           generatePaymentUrl: generatePaymentUrl,
           isVerified: isVerified,
           onPaymentSuccess: onPaymentSuccess,
@@ -97,33 +106,45 @@ class _PaymentGatewayPageState extends State<PaymentGatewayPage>
         return;
       }
 
-      final result = await KashierWebViewPage.open(context, url: url);
+      final result = await KashierWebViewPage.open(
+        context,
+        url: url,
+        propertyId: widget.propertyId,
+        paymentType: widget.paymentType,
+      );
       if (!mounted) return;
 
       if (result != null && result['status'] == 'success') {
-        final pid = int.tryParse(result['propertyId'] ?? '') ?? 0;
-        if (pid > 0) {
-          final verify = widget.isVerified ??
-              (data) => ['active', 'under_negotiation', 'sold']
-                  .contains(data['listing_status']);
-          final confirmed = await PaymentVerificationOverlay.show(
-            context,
-            propertyId: pid,
-            isVerified: verify,
-            successTitle: 'Payment Confirmed!',
-            successMessage: 'Your payment has been processed successfully.',
-          );
-          if (!mounted) return;
-          if (confirmed) {
-            await widget.onPaymentSuccess?.call(pid);
-          } else {
-            setState(() {
-              _isProcessing = false;
-              _errorMessage = 'Payment could not be verified.';
-            });
-            return;
-          }
+        final pid = int.tryParse(result['propertyId'] ?? '') ??
+            widget.propertyId ??
+            0;
+        if (pid <= 0) {
+          setState(() {
+            _isProcessing = false;
+            _errorMessage = 'Payment could not be verified.';
+          });
+          return;
         }
+        final verify = widget.isVerified ??
+            (data) => ['active', 'under_negotiation', 'sold']
+                .contains(data['listing_status']);
+        final confirmed = await PaymentVerificationOverlay.show(
+          context,
+          propertyId: pid,
+          isVerified: verify,
+          successTitle: 'Payment Confirmed!',
+          successMessage: 'Your payment has been processed successfully.',
+        );
+        if (!mounted) return;
+        if (!confirmed) {
+          setState(() {
+            _isProcessing = false;
+            _errorMessage = 'Payment could not be verified.';
+          });
+          return;
+        }
+        await widget.onPaymentSuccess?.call(pid);
+        if (!mounted) return;
         setState(() {
           _isProcessing = false;
           _isSuccess = true;
@@ -172,7 +193,7 @@ class _PaymentGatewayPageState extends State<PaymentGatewayPage>
           leading: IconButton(
             icon: const Icon(Icons.arrow_back_rounded),
             color: AppColors.textPrimary,
-            onPressed: () => Navigator.pop(context, false),
+            onPressed: () => Navigator.maybePop(context, false),
           ),
           backgroundColor: Colors.white,
           elevation: 0,

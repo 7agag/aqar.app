@@ -59,6 +59,7 @@ class _MapPickerPageState extends State<MapPickerPage>
   final _searchCtl = TextEditingController();
   List<_SearchResult> _searchResults = [];
   Timer? _searchDebounce;
+  Timer? _flyTimer;
 
   bool _showManualFallback = false;
   final _streetCtl = TextEditingController();
@@ -96,6 +97,8 @@ class _MapPickerPageState extends State<MapPickerPage>
     _pulseCtrl.dispose();
     _geocodeDebounce?.cancel();
     _searchDebounce?.cancel();
+    _flyTimer?.cancel();
+    _nomDio.close();
     _searchCtl.dispose();
     _streetCtl.dispose();
     _districtCtl.dispose();
@@ -189,7 +192,7 @@ class _MapPickerPageState extends State<MapPickerPage>
               child: _buildSearchDropdown(),
             ),
           Positioned(
-            top: 8,
+            top: 62,
             right: 16,
             child: _buildPrecisionBadge(),
           ),
@@ -324,13 +327,14 @@ class _MapPickerPageState extends State<MapPickerPage>
           _nonNull(addr['state']),
           _nonNull(addr['country']),
         ];
+        if (!mounted) return;
         setState(() {
           _resolvedAddress = parts.where((e) => e.isNotEmpty).join(', ');
         });
       }
     } catch (_) {
     } finally {
-      setState(() => _isGeocoding = false);
+      if (mounted) setState(() => _isGeocoding = false);
     }
   }
 
@@ -338,6 +342,7 @@ class _MapPickerPageState extends State<MapPickerPage>
     if (_resolvedAddress.isEmpty) {
       await _autoGeocode();
     }
+    if (!mounted) return;
     if (_resolvedAddress.isEmpty && !_showManualFallback) {
       setState(() => _showManualFallback = true);
       return;
@@ -462,11 +467,16 @@ class _MapPickerPageState extends State<MapPickerPage>
   }
 
   void _animatedFlyTo(LatLng target, double zoom) {
+    _flyTimer?.cancel();
     final start = _mapCtrl.camera.center;
     final startZoom = _mapCtrl.camera.zoom;
     const steps = 20;
     var step = 0;
-    Timer.periodic(const Duration(milliseconds: 30), (timer) {
+    _flyTimer = Timer.periodic(const Duration(milliseconds: 30), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
+      }
       step++;
       final t = step / steps;
       final lat = start.latitude + (target.latitude - start.latitude) * t;
@@ -532,6 +542,7 @@ class _MapPickerPageState extends State<MapPickerPage>
         },
       );
       if (response.statusCode == 200 && response.data is List) {
+        if (!mounted) return;
         setState(() {
           _searchResults = (response.data as List)
               .map((e) => _SearchResult(

@@ -40,6 +40,7 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
   List<PropertyEntity> _allProperties = [];
   Position? _userPosition;
   Timer? _clusterDebounce;
+  AnimationController? _northResetController;
   double _currentZoom = 12;
   double _bearing = 0;
   bool _locating = false;
@@ -55,6 +56,8 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
   @override
   void dispose() {
     _clusterDebounce?.cancel();
+    _northResetController?.dispose();
+    _mapController.dispose();
     super.dispose();
   }
 
@@ -228,20 +231,27 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
   Future<void> _resetToNorth() async {
     final start = _mapController.camera.rotation;
     if (start == 0) return;
+    _northResetController?.dispose();
     final controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 300),
     );
+    _northResetController = controller;
     final animation = Tween(begin: start, end: 0.0).animate(
       CurvedAnimation(parent: controller, curve: Curves.easeOutCubic),
     );
     controller.addListener(() {
-      _mapController.rotate(animation.value);
+      if (mounted) _mapController.rotate(animation.value);
     });
-    controller.forward();
-    await Future.delayed(const Duration(milliseconds: 300));
+    try {
+      await controller.forward().orCancel;
+    } on TickerCanceled {
+      return;
+    }
+    if (!mounted) return;
+    _northResetController = null;
     controller.dispose();
-    if (mounted) setState(() => _bearing = 0);
+    setState(() => _bearing = 0);
   }
 
   @override

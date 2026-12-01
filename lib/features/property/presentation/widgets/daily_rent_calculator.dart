@@ -30,17 +30,21 @@ class _DailyRentCalculatorState extends State<DailyRentCalculator> {
 
   Future<void> _pickDate({required bool isStart}) async {
     final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final minEndDate = _startDate != null
+        ? _startDate!.add(const Duration(days: 1))
+        : today;
     final picked = await showDatePicker(
       context: context,
-      initialDate: isStart ? (DateTime(now.year, now.month, now.day)) : (_startDate ?? now),
-      firstDate: isStart ? DateTime(now.year, now.month, now.day) : (_startDate ?? DateTime(now.year, now.month, now.day)),
+      initialDate: isStart ? today : minEndDate,
+      firstDate: isStart ? today : minEndDate,
       lastDate: DateTime(now.year + 1, now.month, now.day),
     );
     if (picked != null) {
       setState(() {
         if (isStart) {
           _startDate = picked;
-          if (_endDate != null && _endDate!.isBefore(picked)) {
+          if (_endDate != null && !_endDate!.isAfter(picked)) {
             _endDate = null;
           }
         } else {
@@ -54,7 +58,8 @@ class _DailyRentCalculatorState extends State<DailyRentCalculator> {
     return '${d.year}/${d.month.toString().padLeft(2, '0')}/${d.day.toString().padLeft(2, '0')}';
   }
 
-  bool get _hasError => _endDate != null && _startDate != null && _endDate!.isBefore(_startDate!);
+  bool get _hasError =>
+      _endDate != null && _startDate != null && !_endDate!.isAfter(_startDate!);
 
   void _openRentRequestSheet() {
     showModalBottomSheet(
@@ -148,7 +153,7 @@ class _DailyRentCalculatorState extends State<DailyRentCalculator> {
               hint,
               style: const TextStyle(color: AppColors.textHint, fontSize: 14),
             ),
-          if (_startDate != null && _endDate != null && !_hasError) ...[
+          if (_startDate != null && _endDate != null && !_hasError && _days >= 1) ...[
             const SizedBox(height: 16),
             SizedBox(
               width: double.infinity,

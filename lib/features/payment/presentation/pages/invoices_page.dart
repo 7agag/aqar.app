@@ -157,9 +157,16 @@ class _InvoicesPageState extends State<InvoicesPage>
             final isRenter = state is RenterInvoicesLoaded;
             return RefreshIndicator(
               onRefresh: () async {
-                context.read<InvoiceBloc>().add(isRenter
+                final bloc = context.read<InvoiceBloc>();
+                bloc.add(isRenter
                     ? const GetRenterInvoicesRequested()
                     : const GetOwnerInvoicesRequested());
+                await bloc.stream.firstWhere(
+                  (s) =>
+                      s is RenterInvoicesLoaded ||
+                      s is OwnerInvoicesLoaded ||
+                      s is InvoiceError,
+                );
               },
               child: invoices.isEmpty
                   ? ListView(

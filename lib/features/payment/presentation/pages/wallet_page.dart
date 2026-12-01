@@ -156,13 +156,20 @@ class _WalletPageState extends State<WalletPage>
   }
 
   void _showWithdrawFormSheet(String method) {
+    final walletState = context.read<WalletBloc>().state;
+    final availableBalance = walletState is WalletLoaded
+        ? walletState.balance.availableBalance
+        : 0.0;
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(_kRadiusSheet)),
       ),
-      builder: (_) => _WithdrawFormSheet(method: method),
+      builder: (_) => _WithdrawFormSheet(
+        method: method,
+        availableBalance: availableBalance,
+      ),
     );
   }
 
@@ -789,7 +796,11 @@ class _WalletPageState extends State<WalletPage>
 
 class _WithdrawFormSheet extends StatefulWidget {
   final String method;
-  const _WithdrawFormSheet({required this.method});
+  final double availableBalance;
+  const _WithdrawFormSheet({
+    required this.method,
+    required this.availableBalance,
+  });
 
   @override
   State<_WithdrawFormSheet> createState() => _WithdrawFormSheetState();
@@ -799,6 +810,7 @@ class _WithdrawFormSheetState extends State<_WithdrawFormSheet> {
   final _amountCtl = TextEditingController();
   final _detailsCtl = TextEditingController();
   bool _isSubmitting = false;
+  String? _errorText;
 
   @override
   void dispose() {
@@ -807,87 +819,134 @@ class _WithdrawFormSheetState extends State<_WithdrawFormSheet> {
     super.dispose();
   }
 
+  Future<void> _submit() async {
+    final amount = double.tryParse(_amountCtl.text.trim());
+    final details = _detailsCtl.text.trim();
+
+    if (amount == null || amount <= 0) {
+      setState(() => _errorText = 'Please enter a valid amount greater than 0.');
+      return;
+    }
+    if (amount > widget.availableBalance) {
+      setState(
+        () => _errorText =
+            'Amount exceeds available balance (${widget.availableBalance.toStringAsFixed(2)} EGP).',
+      );
+      return;
+    }
+    if (details.isEmpty) {
+      setState(() => _errorText = 'Please enter your account details.');
+      return;
+    }
+
+    setState(() => _errorText = null);
+
+    final bloc = context.read<WalletBloc>();
+    final guardOk = await BiometricAuthGuard.guard(
+      context,
+      reason: 'Authenticate to confirm your withdrawal',
+    );
+    if (!guardOk || !mounted) return;
+
+    setState(() => _isSubmitting = true);
+    bloc.add(
+      RequestWithdrawalTriggered(
+        amount: amount,
+        method: widget.method,
+        receiverData: details,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(
-        left: 24,
-        right: 24,
-        top: 16,
-        bottom: MediaQuery.of(context).viewInsets.bottom + 32,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Center(
-            child: Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: Colors.grey.shade300,
-                borderRadius: BorderRadius.circular(2),
+    return BlocListener<WalletBloc, WalletState>(
+      listener: (context, state) {
+        if (!_isSubmitting) return;
+        if (state is WalletLoaded) {
+          _isSubmitting = false;
+          Navigator.of(context).pop();
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Withdrawal request submitted'),
+              backgroundColor: AppColors.success,
+            ),
+          );
+        } else if (state is WalletError) {
+          _isSubmitting = false;
+          setState(() => _errorText = state.message);
+        }
+      },
+      child: Padding(
+        padding: EdgeInsets.only(
+          left: 24,
+          right: 24,
+          top: 16,
+          bottom: MediaQuery.of(context).viewInsets.bottom + 32,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade300,
+                  borderRadius: BorderRadius.circular(2),
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: 20),
-          Text(
-            'Withdraw via ${widget.method}',
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
+            const SizedBox(height: 20),
+            Text(
+              'Withdraw via ${widget.method}',
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary,
+              ),
             ),
-          ),
-          const SizedBox(height: 20),
-          TextField(
-            controller: _amountCtl,
-            keyboardType: TextInputType.number,
-            decoration: const InputDecoration(
-              labelText: 'Amount (EGP)',
-              border: OutlineInputBorder(),
+            const SizedBox(height: 20),
+            TextField(
+              controller: _amountCtl,
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
+              decoration: const InputDecoration(
+                labelText: 'Amount (EGP)',
+                border: OutlineInputBorder(),
+              ),
             ),
-          ),
-          const SizedBox(height: 14),
-          TextField(
-            controller: _detailsCtl,
-            maxLines: 2,
-            decoration: const InputDecoration(
-              labelText: 'Account Details',
-              border: OutlineInputBorder(),
+            const SizedBox(height: 14),
+            TextField(
+              controller: _detailsCtl,
+              maxLines: 2,
+              decoration: const InputDecoration(
+                labelText: 'Account Details',
+                border: OutlineInputBorder(),
+              ),
             ),
-          ),
-          const SizedBox(height: 20),
-          SizedBox(
-            width: double.infinity,
-            child: AqarButton(
-              text: _isSubmitting ? 'Processing...' : 'Submit',
-              onPressed: _isSubmitting
-                  ? null
-                  : () async {
-                      final bloc = context.read<WalletBloc>();
-                      final navigator = Navigator.of(context);
-                      final guardOk = await BiometricAuthGuard.guard(
-                        context,
-                        reason: 'Authenticate to confirm your withdrawal',
-                      );
-                      if (!guardOk || !mounted) return;
-                      setState(() => _isSubmitting = true);
-                      final amount = double.tryParse(_amountCtl.text) ?? 0;
-                      bloc.add(
-                            RequestWithdrawalTriggered(
-                              amount: amount,
-                              method: widget.method,
-                              receiverData: _detailsCtl.text,
-                            ),
-                          );
-                      await Future.delayed(const Duration(milliseconds: 500));
-                      if (!mounted) return;
-                      navigator.pop();
-                    },
+            if (_errorText != null) ...[
+              const SizedBox(height: 12),
+              Text(
+                _errorText!,
+                style: const TextStyle(
+                  color: AppColors.error,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+            const SizedBox(height: 20),
+            SizedBox(
+              width: double.infinity,
+              child: AqarButton(
+                text: _isSubmitting ? 'Processing...' : 'Submit',
+                onPressed: _isSubmitting ? null : _submit,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -93,13 +93,15 @@ class _AqarAppState extends State<AqarApp> with WidgetsBindingObserver {
   final _navigatorKey = GlobalKey<NavigatorState>();
   late final AppLinks _appLinks;
   final _resumeVerifier = PaymentResumeVerifier();
+  StreamSubscription<Uri>? _linkSub;
   StreamSubscription<Map<String, dynamic>>? _notificationSub;
+  bool _wasAuthenticated = false;
 
   @override
   void initState() {
     super.initState();
     _appLinks = AppLinks();
-    _appLinks.uriLinkStream.listen(_handleDeepLink);
+    _linkSub = _appLinks.uriLinkStream.listen(_handleDeepLink);
     _appLinks.getInitialLink().then(_handleDeepLink);
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -202,9 +204,9 @@ class _AqarAppState extends State<AqarApp> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    _linkSub?.cancel();
     _notificationSub?.cancel();
     WidgetsBinding.instance.removeObserver(this);
-    _appLinks = AppLinks();
     super.dispose();
   }
 
@@ -262,6 +264,7 @@ class _AqarAppState extends State<AqarApp> with WidgetsBindingObserver {
           final escrowService = di.sl<EscrowService>();
           final notificationService = di.sl<NotificationService>();
           if (state is AuthProfileLoaded) {
+            _wasAuthenticated = true;
             socketService.connect();
             escrowService.init();
             notificationService.init();
@@ -289,10 +292,13 @@ class _AqarAppState extends State<AqarApp> with WidgetsBindingObserver {
             _notificationSub?.cancel();
             _notificationSub = null;
             socketService.disconnect();
-            _navigatorKey.currentState?.pushAndRemoveUntil(
-              MaterialPageRoute(builder: (_) => const AuthPage()),
-              (route) => route.isFirst,
-            );
+            if (_wasAuthenticated) {
+              _wasAuthenticated = false;
+              _navigatorKey.currentState?.pushAndRemoveUntil(
+                MaterialPageRoute(builder: (_) => const AuthPage()),
+                (route) => false,
+              );
+            }
           }
         },
         child: MaterialApp(

@@ -36,3 +36,10 @@ class MarkAsReadRequested extends ChatEvent {
   @override
   List<Object?> get props => [chatId];
 }
+
+class DeleteThreadRequested extends ChatEvent {
+  final String chatId;
+  const DeleteThreadRequested({required this.chatId});
+  @override
+  List<Object?> get props => [chatId];
+}

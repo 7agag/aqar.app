@@ -77,9 +77,9 @@ void _showAuthRequiredSheet(BuildContext context) {
                 style: TextButton.styleFrom(
                   minimumSize: const Size.fromHeight(48),
                 ),
-                child: const Text(
-                  'إلغاء',
-                  style: TextStyle(
+                child: Text(
+                  AppStrings.cancel,
+                  style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
                     color: AppColors.textSecondary,

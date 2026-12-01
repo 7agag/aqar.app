@@ -315,9 +315,9 @@
     },
     {
       "name": "flutter",
-      "rootUri": "file:///C:/src/flutter_windows_3.41.7-stable/flutter/packages/flutter",
+      "rootUri": "file:///C:/src/Flutter/packages/flutter",
       "packageUri": "lib/",
-      "languageVersion": "3.9"
+      "languageVersion": "3.10"
     },
     {
       "name": "flutter_bloc",
@@ -357,9 +357,9 @@
     },
     {
       "name": "flutter_localizations",
-      "rootUri": "file:///C:/src/flutter_windows_3.41.7-stable/flutter/packages/flutter_localizations",
+      "rootUri": "file:///C:/src/Flutter/packages/flutter_localizations",
       "packageUri": "lib/",
-      "languageVersion": "3.9"
+      "languageVersion": "3.10"
     },
     {
       "name": "flutter_map",
@@ -411,15 +411,15 @@
     },
     {
       "name": "flutter_test",
-      "rootUri": "file:///C:/src/flutter_windows_3.41.7-stable/flutter/packages/flutter_test",
+      "rootUri": "file:///C:/src/Flutter/packages/flutter_test",
       "packageUri": "lib/",
-      "languageVersion": "3.9"
+      "languageVersion": "3.10"
     },
     {
       "name": "flutter_web_plugins",
-      "rootUri": "file:///C:/src/flutter_windows_3.41.7-stable/flutter/packages/flutter_web_plugins",
+      "rootUri": "file:///C:/src/Flutter/packages/flutter_web_plugins",
       "packageUri": "lib/",
-      "languageVersion": "3.9"
+      "languageVersion": "3.10"
     },
     {
       "name": "frontend_server_client",
@@ -747,7 +747,7 @@
     },
     {
       "name": "meta",
-      "rootUri": "file:///C:/Users/Jovek/AppData/Local/Pub/Cache/hosted/pub.dev/meta-1.17.0",
+      "rootUri": "file:///C:/Users/Jovek/AppData/Local/Pub/Cache/hosted/pub.dev/meta-1.18.0",
       "packageUri": "lib/",
       "languageVersion": "3.5"
     },
@@ -1059,9 +1059,9 @@
     },
     {
       "name": "sky_engine",
-      "rootUri": "file:///C:/src/flutter_windows_3.41.7-stable/flutter/bin/cache/pkg/sky_engine",
+      "rootUri": "file:///C:/src/Flutter/bin/cache/pkg/sky_engine",
       "packageUri": "lib/",
-      "languageVersion": "3.9"
+      "languageVersion": "3.10"
     },
     {
       "name": "socket_io_client",
@@ -1131,19 +1131,19 @@
     },
     {
       "name": "test",
-      "rootUri": "file:///C:/Users/Jovek/AppData/Local/Pub/Cache/hosted/pub.dev/test-1.30.0",
+      "rootUri": "file:///C:/Users/Jovek/AppData/Local/Pub/Cache/hosted/pub.dev/test-1.31.0",
       "packageUri": "lib/",
       "languageVersion": "3.7"
     },
     {
       "name": "test_api",
-      "rootUri": "file:///C:/Users/Jovek/AppData/Local/Pub/Cache/hosted/pub.dev/test_api-0.7.10",
+      "rootUri": "file:///C:/Users/Jovek/AppData/Local/Pub/Cache/hosted/pub.dev/test_api-0.7.11",
       "packageUri": "lib/",
       "languageVersion": "3.7"
     },
     {
       "name": "test_core",
-      "rootUri": "file:///C:/Users/Jovek/AppData/Local/Pub/Cache/hosted/pub.dev/test_core-0.6.16",
+      "rootUri": "file:///C:/Users/Jovek/AppData/Local/Pub/Cache/hosted/pub.dev/test_core-0.6.17",
       "packageUri": "lib/",
       "languageVersion": "3.7"
     },
@@ -1341,8 +1341,8 @@
     }
   ],
   "generator": "pub",
-  "generatorVersion": "3.11.5",
-  "flutterRoot": "file:///C:/src/flutter_windows_3.41.7-stable/flutter",
-  "flutterVersion": "3.41.7",
+  "generatorVersion": "3.12.2",
+  "flutterRoot": "file:///C:/src/Flutter",
+  "flutterVersion": "3.44.8",
   "pubCache": "file:///C:/Users/Jovek/AppData/Local/Pub/Cache"
 }

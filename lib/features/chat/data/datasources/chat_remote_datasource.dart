@@ -14,6 +14,7 @@ abstract class ChatRemoteDataSource {
     required String content,
   });
   Future<void> markAsRead(String chatId);
+  Future<void> deleteThread(String chatId);
 }
 
 @Injectable(as: ChatRemoteDataSource)
@@ -108,6 +109,21 @@ class ChatRemoteDataSourceImpl implements ChatRemoteDataSource {
       );
     } catch (e) {
       throw ServerException('Unexpected error marking as read: $e');
+    }
+  }
+
+  @override
+  Future<void> deleteThread(String chatId) async {
+    try {
+      await apiClient.dio.delete('/chat/thread/$chatId');
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) throw UnauthorizedException();
+      throw ServerException(
+        e.response?.data?['message'] ?? 'Failed to delete thread',
+        statusCode: e.response?.statusCode,
+      );
+    } catch (e) {
+      throw ServerException('Unexpected error deleting thread: $e');
     }
   }
 }

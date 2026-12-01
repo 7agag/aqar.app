@@ -20,7 +20,7 @@ class _SellingPlanPageState extends State<SellingPlanPage> {
   int _selectedPlan = -1;
   bool _loading = false;
 
-  static final _plans = [
+  List<_PlanData> get _plans => [
     _PlanData(
       name: AppStrings.oneMonth,
       price: '120',
@@ -127,6 +127,15 @@ class _SellingPlanPageState extends State<SellingPlanPage> {
         SnackBar(
           content: Text(
               'Payment failed: ${e.response?.data?['message'] ?? e.message}'),
+          backgroundColor: AppColors.error,
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _loading = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppStrings.somethingWentWrong),
           backgroundColor: AppColors.error,
         ),
       );

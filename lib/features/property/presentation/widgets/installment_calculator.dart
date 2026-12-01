@@ -27,6 +27,14 @@ class _InstallmentCalculatorState extends State<InstallmentCalculator> {
     _calculate();
   }
 
+  @override
+  void didUpdateWidget(covariant InstallmentCalculator oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.property.priceValue != widget.property.priceValue) {
+      _calculate();
+    }
+  }
+
   void _calculate() {
     final price = widget.property.priceValue;
     final principal = price * (1 - _downPaymentPercent / 100);

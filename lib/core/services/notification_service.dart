@@ -5,6 +5,7 @@ import 'package:timezone/timezone.dart' as tz;
 class NotificationService {
   late final FlutterLocalNotificationsPlugin _plugin;
   bool _initialized = false;
+  int _notificationCounter = 0;
 
   void Function(String? payload)? onNotificationTap;
 
@@ -42,7 +43,8 @@ class NotificationService {
     String? payload,
   }) async {
     if (!_initialized) return;
-    final id = DateTime.now().millisecondsSinceEpoch.bitLength;
+    final id = (DateTime.now().millisecondsSinceEpoch + _notificationCounter++)
+        .remainder(1 << 31);
     await _plugin.show(
       id,
       title,
