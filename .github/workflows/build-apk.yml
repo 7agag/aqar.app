@@ -10,6 +10,7 @@ on:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -31,6 +32,19 @@ jobs:
 
       - name: Analyze code
         run: flutter analyze
+
+      - name: Install Android NDK 28.2.13676358
+        run: |
+          set -e
+          yes | sdkmanager --licenses >/dev/null || true
+          for i in 1 2 3; do
+            rm -rf "$ANDROID_HOME/ndk/28.2.13676358" "$ANDROID_HOME/.temp"
+            if sdkmanager --install "ndk;28.2.13676358"; then
+              break
+            fi
+            echo "Retry $i for NDK..."
+            sleep 5
+          done
 
       - name: Build Debug APK
         run: flutter build apk --debug
