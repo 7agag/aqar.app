@@ -1340,7 +1340,7 @@ class _AddPropertyStepperPageState extends State<AddPropertyStepperPage>
       child: ReorderableListView.builder(
         scrollDirection: Axis.horizontal,
         itemCount: _propertyImages.length + (_propertyImages.length < 10 ? 1 : 0),
-        onReorder: (oldI, newI) {
+        onReorderItem: (oldI, newI) {
           setState(() {
             final item = _propertyImages.removeAt(oldI);
             _propertyImages.insert(newI, item);
