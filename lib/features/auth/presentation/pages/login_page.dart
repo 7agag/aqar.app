@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/demo_mode/demo_mode_bloc.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../mock_data/mock_ids.dart';
 import '../../../../core/widgets/aqar_button.dart';
 import '../../../../core/widgets/aqar_text_field.dart';
 import '../bloc/auth_bloc.dart';
@@ -155,7 +157,33 @@ class _LoginPageState extends State<LoginPage> {
                 },
               ),
 
-              const SizedBox(height: 28),
+              const SizedBox(height: 18),
+
+              // Demo entry point (no credentials required)
+              Center(
+                child: TextButton.icon(
+                  onPressed: () {
+                    context.read<DemoModeBloc>().setEnabled(true);
+                    context.read<AuthBloc>().add(
+                          const LoginRequested(
+                            email: MockIds.demoUserEmail,
+                            password: MockIds.demoUserPassword,
+                          ),
+                        );
+                  },
+                  icon: const Icon(Icons.science_outlined, size: 16),
+                  label: const Text('Preview with demo data'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.textSecondary,
+                    textStyle: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 18),
 
               // Terms
               _buildTerms(),

@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:developer' as developer;
 
+import 'package:aqar/core/demo_mode/demo_mode_bloc.dart';
 import 'package:aqar/core/localization/app_strings.dart';
 import 'package:aqar/core/network/socket_service.dart';
 import 'package:aqar/core/services/app_permission_service.dart';
@@ -214,6 +215,9 @@ class _AqarAppState extends State<AqarApp> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
+        BlocProvider<DemoModeBloc>(
+          create: (context) => di.sl<DemoModeBloc>(),
+        ),
         BlocProvider<AuthBloc>(
           create: (context) {
             final bloc = di.sl<AuthBloc>();
@@ -265,10 +269,22 @@ class _AqarAppState extends State<AqarApp> with WidgetsBindingObserver {
           final notificationService = di.sl<NotificationService>();
           if (state is AuthProfileLoaded) {
             _wasAuthenticated = true;
-            socketService.connect();
-            escrowService.init();
-            notificationService.init();
+            final isDemo = context.read<DemoModeBloc>().isDemoMode;
+
+            if (!isDemo) {
+              socketService.connect();
+              escrowService.init();
+              notificationService.init();
+            }
+
             context.read<NotificationBloc>().add(const GetNotificationsRequested());
+
+            if (isDemo) {
+              _notificationSub?.cancel();
+              _notificationSub = null;
+              return;
+            }
+
             _notificationSub?.cancel();
             _notificationSub = socketService.onNotification.listen((data) async {
               final prefs = await SharedPreferences.getInstance();

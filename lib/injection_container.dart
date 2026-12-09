@@ -1,8 +1,24 @@
 // lib/injection_container.dart
 
+import 'package:aqar/core/demo_mode/demo_mode_bloc.dart';
+import 'package:aqar/core/demo_mode/demo_mode_gate.dart';
 import 'package:aqar/core/network/network_info.dart';
 import 'package:aqar/features/auth/data/datasources/auth_remote_datasource.dart';
 import 'package:aqar/features/property/data/datasources/property_remote_datasource.dart';
+import 'package:aqar/mock_data/datasources/mock_ai_remote_datasource.dart';
+import 'package:aqar/mock_data/datasources/mock_auth_remote_datasource.dart';
+import 'package:aqar/mock_data/datasources/mock_chat_remote_datasource.dart';
+import 'package:aqar/mock_data/datasources/mock_favorite_remote_datasource.dart';
+import 'package:aqar/mock_data/datasources/mock_invoice_remote_datasource.dart';
+import 'package:aqar/mock_data/datasources/mock_lease_remote_datasource.dart';
+import 'package:aqar/mock_data/datasources/mock_notification_remote_datasource.dart';
+import 'package:aqar/mock_data/datasources/mock_payment_remote_datasource.dart';
+import 'package:aqar/mock_data/datasources/mock_property_remote_datasource.dart';
+import 'package:aqar/mock_data/datasources/mock_purchase_request_remote_datasource.dart';
+import 'package:aqar/mock_data/datasources/mock_rent_request_remote_datasource.dart';
+import 'package:aqar/mock_data/datasources/mock_review_remote_datasource.dart';
+import 'package:aqar/mock_data/datasources/mock_sponsor_remote_datasource.dart';
+import 'package:aqar/mock_data/datasources/mock_subscription_remote_datasource.dart';
 import 'package:get_it/get_it.dart';
 import 'package:injectable/injectable.dart';
 import 'package:aqar/core/network/api_client.dart';
@@ -164,6 +180,11 @@ final sl = GetIt.instance;
   asExtension: true,
 )
 Future<void> configureDependencies() async {
+  // ========== DEMO MODE ==========
+  // Must be registered before ApiClient and every remote data source.
+  sl.registerLazySingleton<DemoModeBloc>(() => DemoModeBloc());
+  sl.registerLazySingleton<DemoModeGate>(() => sl<DemoModeBloc>());
+
   // Core
   sl.registerLazySingleton<FlutterSecureStorage>(
       () => const FlutterSecureStorage());
@@ -172,7 +193,7 @@ Future<void> configureDependencies() async {
   sl.registerLazySingleton<NetworkInfo>(
       () => NetworkInfoImpl(sl<InternetConnectionChecker>()));
   sl.registerLazySingleton<ApiClient>(
-      () => ApiClient(sl<FlutterSecureStorage>()));
+      () => ApiClient(sl<FlutterSecureStorage>(), demoMode: sl<DemoModeGate>()));
   sl.registerLazySingleton<SocketService>(
       () => SocketService(sl<FlutterSecureStorage>()));
   sl.registerLazySingleton<EscrowService>(() => EscrowService());
@@ -181,7 +202,10 @@ Future<void> configureDependencies() async {
 
   // ========== AUTH ==========
   sl.registerLazySingleton<AuthRemoteDataSource>(
-      () => AuthRemoteDataSourceImpl(sl()));
+      () => MockAuthRemoteDataSource(
+            live: AuthRemoteDataSourceImpl(sl()),
+            gate: sl<DemoModeGate>(),
+          ));
   sl.registerLazySingleton<AuthRepository>(() => AuthRepositoryImpl(
       sl<AuthRemoteDataSource>(),
       sl<FlutterSecureStorage>(),
@@ -211,11 +235,15 @@ Future<void> configureDependencies() async {
         changePasswordUseCase: sl(),
         verifyResetTokenUseCase: sl(),
         secureStorage: sl(),
+        demoMode: sl<DemoModeGate>(),
       ));
 
   // ========== PROPERTY ==========
   sl.registerLazySingleton<PropertyRemoteDataSource>(
-      () => PropertyRemoteDataSourceImpl(sl()));
+      () => MockPropertyRemoteDataSource(
+            live: PropertyRemoteDataSourceImpl(sl()),
+            gate: sl<DemoModeGate>(),
+          ));
   sl.registerLazySingleton<PropertyRepository>(
       () => PropertyRepositoryImpl(sl()));
   sl.registerLazySingleton(() => GetPropertiesUseCase(sl()));
@@ -237,7 +265,10 @@ Future<void> configureDependencies() async {
 
   // ========== CHAT ==========
   sl.registerLazySingleton<ChatRemoteDataSource>(
-      () => ChatRemoteDataSourceImpl(sl()));
+      () => MockChatRemoteDataSource(
+            live: ChatRemoteDataSourceImpl(sl()),
+            gate: sl<DemoModeGate>(),
+          ));
   sl.registerLazySingleton<ChatRepository>(() => ChatRepositoryImpl(sl()));
   sl.registerLazySingleton(() => GetInboxUseCase(sl()));
   sl.registerLazySingleton(() => GetChatHistoryUseCase(sl()));
@@ -252,7 +283,10 @@ Future<void> configureDependencies() async {
 
   // ========== FAVORITE ==========
   sl.registerLazySingleton<FavoriteRemoteDataSource>(
-      () => FavoriteRemoteDataSourceImpl(sl()));
+      () => MockFavoriteRemoteDataSource(
+            live: FavoriteRemoteDataSourceImpl(sl()),
+            gate: sl<DemoModeGate>(),
+          ));
   sl.registerLazySingleton<FavoriteRepository>(
       () => FavoriteRepositoryImpl(sl()));
   sl.registerLazySingleton(() => AddToFavoriteUseCase(sl()));
@@ -267,7 +301,10 @@ Future<void> configureDependencies() async {
 
   // ========== PAYMENT ==========
   sl.registerLazySingleton<PaymentRemoteDataSource>(
-      () => PaymentRemoteDataSourceImpl(sl()));
+      () => MockPaymentRemoteDataSource(
+            live: PaymentRemoteDataSourceImpl(sl()),
+            gate: sl<DemoModeGate>(),
+          ));
   sl.registerLazySingleton<PaymentRepository>(
       () => PaymentRepositoryImpl(sl()));
   sl.registerLazySingleton(() => GetBalanceUseCase(sl()));
@@ -285,7 +322,10 @@ Future<void> configureDependencies() async {
 
   // ========== INVOICE ==========
   sl.registerLazySingleton<InvoiceRemoteDataSource>(
-      () => InvoiceRemoteDataSourceImpl(sl()));
+      () => MockInvoiceRemoteDataSource(
+            live: InvoiceRemoteDataSourceImpl(sl()),
+            gate: sl<DemoModeGate>(),
+          ));
   sl.registerLazySingleton<InvoiceRepository>(
       () => InvoiceRepositoryImpl(sl()));
   sl.registerLazySingleton(() => GetRenterInvoicesUseCase(sl()));
@@ -299,7 +339,10 @@ Future<void> configureDependencies() async {
 
   // ========== LEASE ==========
   sl.registerLazySingleton<LeaseRemoteDataSource>(
-      () => LeaseRemoteDataSourceImpl(sl()));
+      () => MockLeaseRemoteDataSource(
+            live: LeaseRemoteDataSourceImpl(sl()),
+            gate: sl<DemoModeGate>(),
+          ));
   sl.registerLazySingleton<LeaseRepository>(() => LeaseRepositoryImpl(sl()));
   sl.registerLazySingleton(() => GetRenterLeasesUseCase(sl()));
   sl.registerLazySingleton(() => GetOwnerLeasesUseCase(sl()));
@@ -312,7 +355,10 @@ Future<void> configureDependencies() async {
 
   // ========== NOTIFICATIONS ==========
   sl.registerLazySingleton<NotificationRemoteDataSource>(
-      () => NotificationRemoteDataSourceImpl(sl()));
+      () => MockNotificationRemoteDataSource(
+            live: NotificationRemoteDataSourceImpl(sl()),
+            gate: sl<DemoModeGate>(),
+          ));
   sl.registerLazySingleton<NotificationRepository>(
       () => NotificationRepositoryImpl(sl()));
   sl.registerLazySingleton(() => GetNotificationsUseCase(sl()));
@@ -324,7 +370,10 @@ Future<void> configureDependencies() async {
 
   // ========== SUBSCRIPTION ==========
   sl.registerLazySingleton<SubscriptionRemoteDataSource>(
-      () => SubscriptionRemoteDataSourceImpl(sl()));
+      () => MockSubscriptionRemoteDataSource(
+            live: SubscriptionRemoteDataSourceImpl(sl()),
+            gate: sl<DemoModeGate>(),
+          ));
   sl.registerLazySingleton<SubscriptionRepository>(
       () => SubscriptionRepositoryImpl(sl()));
   sl.registerLazySingleton(() => GetSubscriptionUseCase(sl()));
@@ -336,7 +385,10 @@ Future<void> configureDependencies() async {
 
   // ========== SPONSOR ==========
   sl.registerLazySingleton<SponsorRemoteDataSource>(
-      () => SponsorRemoteDataSourceImpl(sl()));
+      () => MockSponsorRemoteDataSource(
+            live: SponsorRemoteDataSourceImpl(sl()),
+            gate: sl<DemoModeGate>(),
+          ));
   sl.registerLazySingleton<SponsorRepository>(
       () => SponsorRepositoryImpl(sl()));
   sl.registerLazySingleton(() => CreateSponsorCheckoutUseCase(sl()));
@@ -344,7 +396,10 @@ Future<void> configureDependencies() async {
 
   // ========== REVIEW ==========
   sl.registerLazySingleton<ReviewRemoteDataSource>(
-      () => ReviewRemoteDataSourceImpl(sl()));
+      () => MockReviewRemoteDataSource(
+            live: ReviewRemoteDataSourceImpl(sl()),
+            gate: sl<DemoModeGate>(),
+          ));
   sl.registerLazySingleton<ReviewRepository>(() => ReviewRepositoryImpl(sl()));
   sl.registerLazySingleton(() => GetReviewsUseCase(sl()));
   sl.registerLazySingleton(() => AddReviewUseCase(sl()));
@@ -355,7 +410,10 @@ Future<void> configureDependencies() async {
 
   // ========== PURCHASE REQUEST ==========
   sl.registerLazySingleton<PurchaseRequestRemoteDataSource>(
-      () => PurchaseRequestRemoteDataSourceImpl(sl()));
+      () => MockPurchaseRequestRemoteDataSource(
+            live: PurchaseRequestRemoteDataSourceImpl(sl()),
+            gate: sl<DemoModeGate>(),
+          ));
   sl.registerLazySingleton<PurchaseRequestRepository>(
       () => PurchaseRequestRepositoryImpl(sl()));
   sl.registerLazySingleton(() => GetMyPurchaseRequestsUseCase(sl()));
@@ -376,7 +434,11 @@ Future<void> configureDependencies() async {
   // ========== AI ==========
   sl.registerLazySingleton<AiSessionService>(() => AiSessionService(sl()));
   sl.registerLazySingleton<AiChatHistoryService>(() => AiChatHistoryService());
-  sl.registerLazySingleton<AiRemoteDataSource>(() => AiRemoteDataSourceImpl());
+  sl.registerLazySingleton<AiRemoteDataSource>(
+      () => MockAiRemoteDataSource(
+            live: AiRemoteDataSourceImpl(),
+            gate: sl<DemoModeGate>(),
+          ));
   sl.registerLazySingleton<AiRepository>(() => AiRepositoryImpl(sl()));
   sl.registerLazySingleton(() => SendAiMessageUseCase(sl()));
   sl.registerLazySingleton(() => SearchAiPropertiesUseCase(sl()));
@@ -389,7 +451,10 @@ Future<void> configureDependencies() async {
 
   // ========== RENT REQUEST ==========
   sl.registerLazySingleton<RentRequestRemoteDataSource>(
-      () => RentRequestRemoteDataSourceImpl(sl()));
+      () => MockRentRequestRemoteDataSource(
+            live: RentRequestRemoteDataSourceImpl(sl()),
+            gate: sl<DemoModeGate>(),
+          ));
   sl.registerLazySingleton<RentRequestRepository>(
       () => RentRequestRepositoryImpl(sl()));
   sl.registerLazySingleton(() => GetSentRequestsUseCase(sl()));

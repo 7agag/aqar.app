@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:aqar/core/config/app_config.dart';
+import 'package:aqar/core/demo_mode/demo_mode_gate.dart';
+import 'package:aqar/mock_data/api/mock_dio_interceptor.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:injectable/injectable.dart';
@@ -38,7 +40,7 @@ class ApiClient {
     caseSensitive: false,
   );
 
-  ApiClient(this._storage) {
+  ApiClient(this._storage, {DemoModeGate? demoMode}) {
     _dio = Dio(
       BaseOptions(
         baseUrl: AppConfig.baseUrl,
@@ -49,6 +51,10 @@ class ApiClient {
         },
       ),
     );
+
+    if (demoMode != null) {
+      _dio.interceptors.add(MockDioInterceptor(demoMode));
+    }
 
     _dio.interceptors.addAll([
       InterceptorsWrapper(

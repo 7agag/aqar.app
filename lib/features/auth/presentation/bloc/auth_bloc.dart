@@ -1,3 +1,4 @@
+import 'package:aqar/core/demo_mode/demo_mode_gate.dart';
 import 'package:aqar/features/auth/presentation/bloc/auth_event.dart';
 import 'package:aqar/features/auth/presentation/bloc/auth_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -31,6 +32,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final ChangePasswordUseCase changePasswordUseCase;
   final VerifyResetTokenUseCase verifyResetTokenUseCase;
   final FlutterSecureStorage secureStorage;
+  final DemoModeGate? demoMode;
 
   AuthBloc({
     required this.loginUseCase,
@@ -45,6 +47,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     required this.changePasswordUseCase,
     required this.verifyResetTokenUseCase,
     required this.secureStorage,
+    this.demoMode,
   }) : super(AuthInitial()) {
     on<LoginRequested>(_onLogin);
     on<RegisterRequested>(_onRegister);
@@ -67,6 +70,16 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       (failure) => emit(AuthError(failure.message)),
       (token) => emit(AuthLoginSuccess(token)),
     );
+
+    // A demo login must leave the session fully loaded (guards on the home
+    // screen depend on `AuthProfileLoaded`).
+    if (demoMode?.isDemoMode == true && result.isRight()) {
+      final profile = await getProfileUseCase(NoParams());
+      profile.fold(
+        (_) {},
+        (user) => emit(AuthProfileLoaded(user)),
+      );
+    }
   }
 
   Future<void> _onRegister(RegisterRequested event, Emitter<AuthState> emit) async {
@@ -140,6 +153,14 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   Future<void> _onCheckAuthStatus(CheckAuthStatus event, Emitter<AuthState> emit) async {
     final token = await secureStorage.read(key: 'access_token');
+
+    // Demo sessions are not persisted; never let a leftover demo token make
+    // the app think it is authenticated in production.
+    if (token == kDemoAuthToken && demoMode?.isDemoMode != true) {
+      await secureStorage.delete(key: 'access_token');
+      return emit(AuthUnauthenticated());
+    }
+
     if (token == null || token.isEmpty) {
       return emit(AuthUnauthenticated());
     }

@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:injectable/injectable.dart';
+import '../../../../core/demo_mode/demo_mode_gate.dart';
 import '../../../../core/error/exceptions.dart';
 import '../../../../core/error/failures.dart';
 import '../../../../core/network/network_info.dart';
@@ -68,8 +69,21 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<Either<Failure, void>> logout() async {
+    final token = await secureStorage.read(key: 'access_token');
+
+    // Demo sessions never touch the network when signing out.
+    if (token == kDemoAuthToken) {
+      await secureStorage.delete(key: 'access_token');
+      return const Right(null);
+    }
+
     try {
       await remoteDataSource.logout();
+      await secureStorage.delete(key: 'access_token');
+      return const Right(null);
+    } on UnauthorizedException {
+      // The token is already invalid; treating this as a successful logout
+      // lets the UI recover cleanly (also covers demo tokens).
       await secureStorage.delete(key: 'access_token');
       return const Right(null);
     } on ServerException catch (e) {

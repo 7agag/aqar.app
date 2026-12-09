@@ -1,5 +1,6 @@
 // lib/features/property/presentation/pages/home_page.dart
 
+import 'package:aqar/core/demo_mode/widgets/demo_mode_pill.dart';
 import 'package:aqar/core/extensions/num_formatting.dart';
 import 'package:aqar/features/favorite/presentation/bloc/favorite_bloc.dart';
 import 'package:aqar/features/favorite/presentation/pages/favorites_page.dart';
@@ -1137,6 +1138,12 @@ class _HomePageState extends State<HomePage>
                     },
                   ),
                 ),
+              ),
+            if (!_showDetail)
+              const Positioned(
+                left: 16,
+                bottom: 16,
+                child: DemoModePill(),
               ),
           ],
         ),
