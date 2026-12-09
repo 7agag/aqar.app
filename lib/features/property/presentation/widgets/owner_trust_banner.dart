@@ -7,11 +7,15 @@ class OwnerTrustBanner extends StatelessWidget {
   final PropertyEntity property;
   const OwnerTrustBanner({super.key, required this.property});
 
-  String get _initials {
-    final f = (property.ownerFirstName ?? 'P')[0].toUpperCase();
-    final s = (property.ownerSecondName ?? 'O')[0].toUpperCase();
-    return '$f$s';
+  /// Safe initial: tolerates null, empty and whitespace-only names.
+  String _initial(String? name, String fallback) {
+    final value = (name ?? '').trim();
+    return value.isNotEmpty ? value[0].toUpperCase() : fallback;
   }
+
+  String get _initials =>
+      '${_initial(property.ownerFirstName, 'P')}'
+      '${_initial(property.ownerSecondName, 'O')}';
 
   String get _fullName {
     final f = property.ownerFirstName ?? 'Property';

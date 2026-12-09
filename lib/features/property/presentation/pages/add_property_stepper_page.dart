@@ -1340,10 +1340,20 @@ class _AddPropertyStepperPageState extends State<AddPropertyStepperPage>
       child: ReorderableListView.builder(
         scrollDirection: Axis.horizontal,
         itemCount: _propertyImages.length + (_propertyImages.length < 10 ? 1 : 0),
-        onReorderItem: (oldI, newI) {
+        // NOTE: `onReorderItem` (Flutter >= 3.41) has the same signature but
+        // pre-adjusts newIndex. `onReorder` is kept because the release build
+        // server runs an older Flutter that only exposes `onReorder`.
+        // ignore: deprecated_member_use
+        onReorder: (oldIndex, newIndex) {
+          // The trailing "Add image" tile is not part of _propertyImages.
+          if (oldIndex >= _propertyImages.length) return;
           setState(() {
-            final item = _propertyImages.removeAt(oldI);
-            _propertyImages.insert(newI, item);
+            if (newIndex > oldIndex) newIndex -= 1;
+            final item = _propertyImages.removeAt(oldIndex);
+            _propertyImages.insert(
+              newIndex.clamp(0, _propertyImages.length),
+              item,
+            );
           });
         },
         itemBuilder: (_, i) {
