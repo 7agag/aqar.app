@@ -109,13 +109,15 @@ The codebase is engineered around **Clean Architecture** divided into **19 self-
 <div align="center">
   <h3>Built by Youssef Ali Hagag</h3>
   <p>Flutter Software Engineer</p>
-  <a href="https://youssefhagag.dev">
-    <img src="https://img.shields.io/badge/Portfolio-youssefhagag.dev-D4AF37?style=for-the-badge&logo=googlechrome&logoColor=1A1A1A" alt="Portfolio" />
+  <a href="https://youssefhagag.is-a.dev">
+    <img src="https://img.shields.io/badge/Portfolio-youssefhagag.is--a.dev-161B22?style=for-the-badge&logo=vercel&logoColor=E5C158" alt="Portfolio" />
   </a>
+  &nbsp;
   <a href="https://github.com/7agag">
-    <img src="https://img.shields.io/badge/GitHub-7agag-1A1A1A?style=for-the-badge&logo=github&logoColor=D4AF37" alt="GitHub" />
+    <img src="https://img.shields.io/badge/GitHub-7agag-161B22?style=for-the-badge&logo=github&logoColor=E5C158" alt="GitHub" />
   </a>
+  &nbsp;
   <a href="https://www.linkedin.com/in/youssef-7agag">
-    <img src="https://img.shields.io/badge/LinkedIn-Youssef%20Hagag-D4AF37?style=for-the-badge&logo=linkedin&logoColor=1A1A1A" alt="LinkedIn" />
+    <img src="https://img.shields.io/badge/LinkedIn-youssef--7agag-161B22?style=for-the-badge&logo=linkedin&logoColor=E5C158" alt="LinkedIn" />
   </a>
 </div>
