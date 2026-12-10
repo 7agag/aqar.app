@@ -30,8 +30,7 @@
 - **Navigation & DI:** **GoRouter** for declarative routing & **GetIt** for dependency injection.
 - **Localization & Theming:** Full bilingual support (**Arabic RTL** & **English LTR**) and clean **Light/Dark** theme adaptation.
 
-### Backend & Infrastructure
-- **API & Services:** **ASP.NET Core** Web API, Entity Framework Core, LINQ, and **SQL Server**.
+### Infrastructure
 - **CI/CD:** Automated release APK builds via **GitHub Actions**.
 
 ---
@@ -46,8 +45,8 @@
 ### Installation & Running
 ```bash
 # 1. Clone the repository
-git clone [https://github.com/7agag/aqar-mobile.git](https://github.com/7agag/aqar-mobile.git)
-cd aqar-mobile
+git clone https://github.com/7agag/aqar.app.git
+cd aqar.app
 
 # 2. Install dependencies
 flutter pub get
