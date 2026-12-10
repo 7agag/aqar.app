@@ -1,55 +1,112 @@
-# 🏠 AQAR — C2C Real Estate & Property Management Platform
-
-**AQAR** is a full-featured, cross-platform C2C real estate marketplace built with **Flutter** and powered by an **ASP.NET Core** backend. Designed for the Egyptian real estate market, AQAR bridges the gap between property owners, buyers, and renters—handling everything from AI-assisted property discovery to lease management, invoicing, and in-app wallet payouts.
-
----
-
-## ✨ Key Features
-
-- **Dual-Role Marketplace (Owner & Renter/Buyer):** Switch seamlessly between browsing properties to buy/rent and managing your own listed properties, incoming requests, and active leases.
-- **AI Property Assistant (`Aqar Assistant`):** Built-in conversational AI assistant that recommends matching properties with interactive, clickable property cards inside the chat thread.
-- **Advanced Search & Filtering:** Filter listings by transaction type (`Buy` / `Rent`), rental duration (`Daily` / `Monthly`), location, price range, area ($\text{m}^2$), bedrooms, and bathrooms.
-- **End-to-End Lease & Invoice Tracking:**
-  - Track rental requests (`Pending`, `Accepted`, `Payment Pending`).
-  - Manage `Active`, `Upcoming`, and `Expired` leases from both renter and owner perspectives.
-  - Automated invoice tracking (`Paid`, `Pending`, `Late`) with due dates and billing cycles.
-- **In-App Digital Wallet:** Real-time balance tracking, categorized transaction history (monthly rent deposits, subscriptions, withdrawals), and mobile wallet withdrawal support.
-- **5-Step Property Listing Wizard:** Guided onboarding for new listings covering basic specs, media uploads, tiered listing plans (free for rentals, duration-based plans for sales), interactive map pinpointing, and secure document verification (National ID & Ownership Proof).
-- **Real-Time Messaging & Notifications:** Direct owner-to-renter chat threads and instant status alerts.
-- **Offline-Resilient Demo Mode (`Mock Data`):** Built-in `Preview with demo data` mode allowing full end-to-end UI walkthroughs and testing without requiring a live backend connection.
+<div align="center">
+  <img src="assets/icons/aqar.png" alt="AQAR Logo" width="84" />
+  <h1>AQAR — Peer-to-Peer (C2C) Real Estate Mobile App</h1>
+  <p>
+    A production-grade C2C real estate marketplace built with <strong>Flutter</strong>, enabling direct property sales and rentals between owners, buyers, and tenants with verified onboarding, automated lease lifecycles, bilingual AI discovery, and integrated wallet payments.
+  </p>
+</div>
 
 ---
 
-## 🏗️ Architecture & Tech Stack
+## Why AQAR? (Problem & Solution)
 
-### Mobile Frontend (Flutter)
-- **Framework:** Flutter & Dart
-- **Architecture:** Feature-first **Clean Architecture** (Presentation, Domain, Data layers) for strict separation of concerns and testability.
-- **State Management:** **BLoC / Cubit** (`flutter_bloc`) for predictable, event-driven UI states (`Loading`, `Loaded`, `Empty`, `Error`).
-- **Networking & Serialization:** **Dio** (with interceptors for auth tokens & error handling) + `json_serializable`.
-- **Navigation & DI:** **GoRouter** for declarative routing & **GetIt** for dependency injection.
-- **Localization & Theming:** Full bilingual support (**Arabic RTL** & **English LTR**) and clean **Light/Dark** theme adaptation.
-
-### Infrastructure
-- **CI/CD:** Automated release APK builds via **GitHub Actions**.
+Traditional real estate platforms suffer from middleman fees, unverified listings, fragmented lease tracking, and poor bilingual experiences. **AQAR** solves this on mobile by unifying:
+* **Direct C2C Transactions:** Zero-intermediary communication, purchase requests, and rental workflows directly between verified property owners and seekers.
+* **Trust & Compliance:** Mandatory 3–10 photo rules, National ID/Passport verification, and ownership proof checks built directly into the listing wizard.
+* **End-to-End Lifecycle:** Everything from spatial map search and AI property matching to active lease management, billing cycles, and EGP wallet withdrawals happens inside one app.
 
 ---
 
-## 🚀 Getting Started
+## Core Features & User Flows
 
-### Prerequisites
-- Flutter SDK (`3.44+`)
-- Dart SDK
-- Java JDK 17 (for Android builds)
+### 1. Smart Property Discovery, Spatial Search & Advanced Filtering
+<p align="center">
+  <img src="screenshots/AQAR_Property_Discovery_and_Filtering.webp" alt="AQAR Smart Property Discovery & Advanced Filtering" width="100%" />
+</p>
 
-### Installation & Running
-```bash
-# 1. Clone the repository
-git clone https://github.com/7agag/aqar.app.git
-cd aqar.app
+* **Dedicated Buy & Rent Feeds:** Instant mode switching with live property counts, sponsored property carousels, and location-aware nearby recommendations.
+* **Granular Multi-Criteria Filtering:** Filter by city/neighborhood, rental duration (`All`, `Daily`, `Monthly`), dynamic price range slider, bedroom/bathroom counts, and unit area (`sqft`), with real-time result counts and sorting (`Newest`, price).
+* **Interactive Map & Wishlist:** Spatial property browsing powered by OpenStreetMap (`flutter_map`) with reverse geocoding alongside persistent saved favorites.
 
-# 2. Install dependencies
-flutter pub get
+---
 
-# 3. Run the app
-flutter run
+### 2. Guided 5-Step Property Listing Wizard & Document Verification
+<p align="center">
+  <img src="screenshots/AQAR_Property_Listing_Wizard_and_Verification.webp" alt="AQAR Guided Property Listing Wizard & Document Verification" width="100%" />
+</p>
+
+* **Step-by-Step State-Preserving Wizard:** Guides owners smoothly across **Basic Details** (title, description, `For Rent` / `For Sale`, price, `m²` size, bedrooms, beds, bathrooms, furnished toggle), **Media**, **Listing Plan**, **Map Pin**, and **Verification Docs**.
+* **Quality-Enforced Media Upload:** Built-in photography tips and strict validation (minimum 3, maximum 10 photos) to ensure high-converting listings.
+* **Tiered Visibility Plans & Privacy-First KYC:** Owners choose 1, 3, or 6-month exposure plans and upload encrypted National ID/Passport + Ownership Proof (contract or utility bill) with clear privacy guarantees that documents are permanently deleted after verification.
+
+---
+
+### 3. Role-Aware Property Details & Financial Calculators
+<p align="center">
+  <img src="screenshots/AQAR_Role_Aware_Property_Details.webp" alt="AQAR Role-Aware Property Details" width="100%" />
+</p>
+
+* **Context-Aware Dynamic UI:** Automatically adapts badges, status cards, and primary CTAs based on the viewer's exact relationship to the property:
+  * **Prospective Buyer / Renter:** Displays owner profile & rating, location pin, room/area breakdown, installment & rental cost calculators, and instant `Chat with Owner` or `Send Rent Request` actions.
+  * **Active / Upcoming Lease Participant:** Surfaces an inline `Upcoming Lease` status card with contract dates and switches CTAs to `Message the Renter` and `View Lease`.
+
+---
+
+### 4. Dual-Role Lease Management & Automated Invoicing
+<p align="center">
+  <img src="screenshots/AQAR_Lease_Management_and_Invoicing.webp" alt="AQAR Dual-Role Lease Management & Automated Invoicing" width="100%" />
+</p>
+
+* **Unified Renter & Owner Switcher:** A single interface (`As Renter` / `As Owner`) to track `ACTIVE`, `UPCOMING`, and `EXPIRED` lease contracts without switching accounts.
+* **Complete Billing Transparency:** Dedicated **Lease Details** view displaying property preview, status pill, renting cadence (`DAY` / `MONTH`), tenant info, check-in/check-out dates, next billing date, and fixed EGP rate.
+
+---
+
+### 5. Bilingual Chat, AI Property Assistant & Digital Wallet
+<p align="center">
+  <img src="screenshots/AQAR_Messages_AI_Assistant_and_Wallet.webp" alt="AQAR In-App Messages, AI Assistant & Wallet Management" width="100%" />
+</p>
+
+* **Real-Time Bilingual Messaging:** Instant Arabic & English conversations between owners and prospects with unread message badges, timestamps, and read indicators.
+* **Aqar AI Assistant:** Conversational property discovery powered by AI that understands natural-language prompts in both English and Arabic and renders interactive, tappable property recommendation cards inside the chat stream.
+* **Integrated EGP Wallet & Native Payments:** Tracks live balance in `ج.م` (EGP), supports fund withdrawals, logs categorized ledger history (`rent_monthly`, `deposit`, `subscription`), and processes listing/sponsorship payments via a native **Kotlin** payment gateway bridge.
+
+---
+
+## Mobile Architecture & Engineering Decisions
+
+### Clean Architecture & Feature-First Modularity
+The codebase is engineered around **Clean Architecture** divided into **19 self-contained feature modules** (`ai`, `auth`, `chat`, `favorite`, `invoice`, `lease`, `map`, `notifications`, `onboarding`, `payment`, `property`, `purchase_request`, `rent_request`, `review`, `settings`, `splash`, `sponsor`, `subscription`, `about`/`help`), each strictly separated into:
+* **Presentation Layer:** `Bloc` / `Cubit` state management + responsive UI widgets.
+* **Domain Layer:** Pure Dart entities, repository contracts, and single-responsibility use cases.
+* **Data Layer:** Remote data sources (`Dio`), `json_serializable` DTO models, and repository implementations with centralized failure mapping.
+
+### Engineering Highlights
+* **Predictable State Handling:** Every asynchronous flow models explicit `Loading`, `Loaded`, `Empty`, and `Error` states—eliminating unhandled UI edge cases.
+* **Compile-Time Dependency Injection:** Automated service locator registration using `GetIt` + `Injectable` (`injection_container.dart`).
+* **Type-Safe Declarative Routing:** Deep-link-ready navigation and route guards powered by `GoRouter`.
+* **True Bilingual UX (RTL & LTR):** Seamless switching between **Arabic (RTL)** and **English (LTR)** alongside **Light & Dark** themes without layout overflow or clipped typography.
+* **Production Readiness & DevOps:**
+  * **Crash & Performance Monitoring:** Integrated **Sentry** error tracking for real-time exception diagnostics.
+  * **Dynamic Configuration & OTA:** **Firebase Remote Config** for remote feature toggles and **Shorebird** for instant over-the-air Dart patch delivery.
+  * **Automated CI/CD:** GitHub Actions pipeline (`.github/workflows/build-apk.yml`) compiling and packaging release Android APKs automatically.
+
+---
+
+## Flutter Tech Stack
+
+| Category | Technologies |
+| :--- | :--- |
+| **Framework & Language** | Flutter `3.44+`, Dart |
+| **Architecture & DI** | Clean Architecture, `GetIt`, `Injectable` |
+| **State Management** | `flutter_bloc` (`Bloc` & `Cubit`), `Equatable` |
+| **Navigation & Networking** | `GoRouter`, `Dio`, `json_serializable` |
+| **Maps & Native Bridge** | `flutter_map` (OpenStreetMap), Geocoding, Native **Kotlin** Payment SDK |
+| **Observability & Release** | `Sentry`, `Firebase Remote Config`, Push Notifications, `Shorebird OTA`, `GitHub Actions` |
+
+---
+
+## Author
+
+**Youssef Ali Hagag** — Flutter Software Engineer  
+[Portfolio](https://youssefhagag.dev) · [GitHub](https://github.com/7agag) · [LinkedIn](https://www.linkedin.com/in/youssef-hagag-362977254)
