@@ -102,7 +102,7 @@ The codebase is engineered around **Clean Architecture** divided into **19 self-
 | **State Management** | `flutter_bloc` (`Bloc` & `Cubit`), `Equatable` |
 | **Navigation & Networking** | `GoRouter`, `Dio`, `json_serializable` |
 | **Maps & Native Bridge** | `flutter_map` (OpenStreetMap), Geocoding, Native **Kotlin** Payment SDK |
-|
+
 
 ---
 
@@ -115,7 +115,7 @@ The codebase is engineered around **Clean Architecture** divided into **19 self-
   <a href="https://github.com/7agag">
     <img src="https://img.shields.io/badge/GitHub-7agag-1A1A1A?style=for-the-badge&logo=github&logoColor=D4AF37" alt="GitHub" />
   </a>
-  <a href="https://www.linkedin.com/in/youssef-hagag-362977254">
+  <a href="https://www.linkedin.com/in/youssef-7agag">
     <img src="https://img.shields.io/badge/LinkedIn-Youssef%20Hagag-D4AF37?style=for-the-badge&logo=linkedin&logoColor=1A1A1A" alt="LinkedIn" />
   </a>
 </div>
